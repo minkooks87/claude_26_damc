@@ -1,5 +1,5 @@
 script: code/final_analysis.R
-time: 2026-11-24 21:02:57
+time: 2026-11-30 14:52:33
 result: PASS
                         file                             run1
  01_variable_definitions.csv da7397332690f592ebfd9893ef1a0aa1
@@ -9,10 +9,11 @@ result: PASS
        04_outcome_by_sex.csv ef84fc25e044af30bfc797bc9d8d5dd0
  05_included_vs_excluded.csv 3bbfca875cb12901d442b9dc21629c4c
        06_official_check.csv ef6a2faa71bba1cc9260c5e264df51cb
-    10_interaction_tests.csv e8c1e812f1808237df84772d84c70e66
-     11_effects_by_flush.csv fdcd52ac65bd8ca8d9785d0545516f17
-          12_cell_counts.csv 21b137a7487e3d74680cd15294987940
+    10_interaction_tests.csv a69e0784d1c5d517dc87aa02e22b8ca1
+     11_effects_by_flush.csv aac4ef9eadc69bbf34e46b5658fa6e5a
+          12_cell_counts.csv 39e0a290e6425f2244fa248fc0f7f796
      13_outcome_by_flush.csv 895f897c79f7d7d2caec163619c069ae
+       14_table1_pvalues.csv 8837b26f8d0b2915417cfbad34d61d97
                              run2 same
  da7397332690f592ebfd9893ef1a0aa1 TRUE
  64b60438d09715d8c5ba2f2b5923ae61 TRUE
@@ -21,7 +22,8 @@ result: PASS
  ef84fc25e044af30bfc797bc9d8d5dd0 TRUE
  3bbfca875cb12901d442b9dc21629c4c TRUE
  ef6a2faa71bba1cc9260c5e264df51cb TRUE
- e8c1e812f1808237df84772d84c70e66 TRUE
- fdcd52ac65bd8ca8d9785d0545516f17 TRUE
- 21b137a7487e3d74680cd15294987940 TRUE
+ a69e0784d1c5d517dc87aa02e22b8ca1 TRUE
+ aac4ef9eadc69bbf34e46b5658fa6e5a TRUE
+ 39e0a290e6425f2244fa248fc0f7f796 TRUE
  895f897c79f7d7d2caec163619c069ae TRUE
+ 8837b26f8d0b2915417cfbad34d61d97 TRUE
