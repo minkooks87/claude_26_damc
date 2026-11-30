@@ -3,6 +3,7 @@
 #       (자료·설계 → 변수 정의 → 대상자 흐름 → Table 1 → 본 분석 → 검증 → 가정·한계)으로 PDF 한 부에 정리한다.
 # 입력: output/final_analysis/ 의 01, 02a, 03, 06, 10, 11, 12, 13, _reproducibility.txt, 그림 4장(2026-11-25 그림 4 forest plot 추가)
 # 출력: Result/2026-11-23_최종분석_정리.pdf
+# 2026-11-30 수정(김준현 요청): 주 모형을 M2S → M3S로. 표는 Crude·M2S·M3S(주 모형) 순서, 민감도·그림은 M3S.
 # 실행: python code/40_final_analysis_pdf.py   (Edge 또는 Chrome 필요. final_analysis.R과 39_main_report.R을 먼저 실행)
 # 숫자는 모두 결과 파일에서 읽어 넣는다(손으로 옮겨 적지 않음). 생성형 AI(Claude) 도움으로 작성, 조원 검토 필요.
 
@@ -30,8 +31,8 @@ repro_res = next((l.split(":", 1)[1].strip() for l in repro.splitlines() if l.st
 repro_time = next((l.split(":", 1)[1].strip() for l in repro.splitlines() if l.startswith("time:")), "")
 repro_n = sum(1 for l in repro.splitlines() if l.strip().endswith("TRUE"))
 
-A_MAIN, A_UA, A_CR, A_CRU, A_M3, A_M3U = ("주분석", "보조: 혈청 요산(다중회귀)", "비교: 보정 없음", "비교(혈청 요산): 보정 없음",
-                                          "추가 보정: M3S", "추가 보정(혈청 요산): M3S")
+A_MAIN, A_UA, A_CR, A_CRU, A_M2, A_M2U = ("주분석", "보조: 혈청 요산(다중회귀)", "비교: 보정 없음", "비교(혈청 요산): 보정 없음",
+                                          "비교: M2S", "비교(혈청 요산): M2S")   # 주분석 = M3S(2026-11-30)
 A_SENS = ["민감도: 1잔 8 g", "민감도: 1잔 10 g", "민감도: 대푯값 전체 하한(L)", "민감도: 대푯값 전체 상한(U)"]
 SENS_LAB = ["1잔 8 g", "1잔 10 g", "대푯값 전체 하한", "대푯값 전체 상한"]
 FLUSH = ["비홍조", "홍조 소실", "지속 홍조"]
@@ -141,10 +142,10 @@ A(f"""<div class="cover"><div class="top"><div class="kicker">국민건강영양
 <h1>음주 관련 안면홍조 이력에 따른<br>음주량–고요산혈증 연관성의 차이</h1>
 <div class="sub">확정 조건(S2 · 1잔 7 g · 흡연 3범주 · Crude/M2S/M3S)으로 실행한 최종 분석 결과를<br>자료·변수 정의·대상자 흐름·Table 1·본 분석·검증 순서로 정리했습니다.</div>
 <div class="key"><b class="h">한눈에 보는 결과</b><ol>
-<li><b>주질문(지속 홍조 vs 비홍조): 남녀 모두 유의하지 않음.</b> 남 p = {fp(pnum(A_MAIN, '주질문', '남자'))}, 여 p = {fp(pnum(A_MAIN, '주질문', '여자'))}(주 모형 M2S).</li>
+<li><b>주질문(지속 홍조 vs 비홍조): 남자 p = {fp(pnum(A_MAIN, '주질문', '남자'))}, 여자 p = {fp(pnum(A_MAIN, '주질문', '여자'))}</b>(주 모형 M3S). 남자 지속 홍조군 고음주 OR {eci(A_MAIN, '남자', '지속 홍조')}, 비홍조군 {eci(A_MAIN, '남자', '비홍조')}.</li>
 <li><b>부질문(홍조 소실 vs 비홍조): 남자에서 p = {fp(pnum(A_MAIN, '부질문', '남자'))}.</b> 남자 소실군의 고음주 OR {eci(A_MAIN, '남자', '홍조 소실')}, 비홍조군 {eci(A_MAIN, '남자', '비홍조')}.</li>
 <li><b>보조: 혈청 요산 다중회귀는 남녀 모두 효과수정 없음</b>(주질문 p = 남 {fp(pnum(A_UA, '주질문', '남자'))}, 여 {fp(pnum(A_UA, '주질문', '여자'))}).</li>
-<li><b>민감도 4개</b>에서 남자 소실군 OR은 모두 약 2.0으로 같고, 부질문 p는 {min(fp(pnum(a, '부질문', '남자')) for a in A_SENS)}–{max(fp(pnum(a, '부질문', '남자')) for a in A_SENS)}로 경계 근처.</li>
+<li><b>민감도 4개(M3S)</b>에서 남자 주질문 p는 {min(fp(pnum(a, '주질문', '남자')) for a in A_SENS)}–{max(fp(pnum(a, '주질문', '남자')) for a in A_SENS)}, 부질문 p는 {min(fp(pnum(a, '부질문', '남자')) for a in A_SENS)}–{max(fp(pnum(a, '부질문', '남자')) for a in A_SENS)}로, OR의 비의 방향은 모두 같음.</li>
 <li><b>검증:</b> 공식 통계 {sum(1 for o in off if o['판정'] == '일치')}/{len(off)}개 일치, 재현성 {repro_res}.</li></ol></div></div>
 <div class="meta">작성 2026-11-23 · team06donga(김준현 요청) · 생성형 AI(Claude)로 분석 실행과 정리를 도왔으며 조원 검토가 필요합니다.<br>
 코드 <code>code/final_analysis.R</code> → 결과 <code>output/final_analysis/</code> → 이 문서 <code>code/40_final_analysis_pdf.py</code> · 자세한 표 <code>Result/2026-11-23_주분석_결과_S2.md</code><br>
@@ -169,9 +170,9 @@ A("<section><h2>2. 확정한 분석 조건</h2>" + table(["항목", "확정 내�
     ["노출", "<b>S2</b>: 남 16 g/일, 여 8 g/일 이상을 고음주(2단계, 기준 저음주). Lee 등(2019) 한국인 홍조 기반 절주 지침의 65세 이하 비홍조군 적정 상한(남 주 8잔·여 주 4잔, 1잔 14 g)을 하루 양으로 바꾼 값"],
     ["1잔의 알코올", "7 g(Jeon 등 2022의 값. 지침서에는 없음). 이때 g/일 = 주당 잔 수"],
     ["효과수정인자", "홍조 이력 3군: 비홍조(기준) · 홍조 소실 · 지속 홍조. 신규 홍조는 이력 분석에서 제외"],
-    ["보정 모형", "<b>Crude</b>(보정 없음) · <b>M2S(주 모형)</b>: 연령, 교육, 소득, 조사연도, 흡연 3범주, 유산소 신체활동, 폐경 상태(여) · <b>M3S</b>: M2S + 체질량지수, 고혈압, 당뇨병, eGFR(매개변수일 수 있어 참고)"],
+    ["보정 모형", "<b>Crude</b>(보정 없음) · <b>M2S</b>: 연령, 교육, 소득, 조사연도, 흡연 3범주, 유산소 신체활동, 폐경 상태(여) · <b>M3S(주 모형)</b>: M2S + 체질량지수, 고혈압, 당뇨병, eGFR"],
     ["검정", "음주 × 홍조 이력 교호작용의 Wald 검정(곱셈 척도, 1 자유도). 효과 크기는 홍조군별 고음주 vs 저음주 OR(β)과 95% CI"],
-    ["민감도", "1잔 8 g · 10 g, 음주 대푯값 전체 하한 · 상한(4개, M2S)"],
+    ["민감도", "1잔 8 g · 10 g, 음주 대푯값 전체 하한 · 상한(4개, M3S)"],
     ["하지 않는 분석", "경향성 분석, 폐경 전후 탐색, 현재 홍조 2군, 다른 음주 기준·보정 모형(시도 기록은 <code>output/21_ptest/ptest_log.csv</code>)"]], [18, 82]))
 A("<pre>고요산혈증 ~ 음주(저/고) + 홍조 이력 + 음주 × 홍조 이력 + 보정변수     (남녀 따로)\n  주질문 = 음주 × 지속 홍조 항      부질문 = 음주 × 홍조 소실 항</pre></section>")
 
@@ -217,16 +218,16 @@ for s in SEXES:
 A("<section><h2>6. 본 분석: 고요산혈증</h2><h3>칸별 인원과 가중 유병률</h3>"
   + table(["성별", "홍조 이력", "저음주 n (사례, 가중 %)", "고음주 n (사례, 가중 %)"], crows, [10, 16, 37, 37])
   + "<p class='note'>저음주: 남 16 g/일 미만, 여 8 g/일 미만. 고음주: 그 이상.</p>")
-orow = [[s, g, eci(A_CR, s, g), f"<b>{eci(A_MAIN, s, g)}</b>", eci(A_M3, s, g)] for s in SEXES for g in FLUSH]
-A("<h3>홍조 이력별 고음주의 OR (저음주 대비, 95% CI)</h3>" + table(["성별", "홍조 이력", "Crude", "M2S (주 모형)", "M3S"], orow, [10, 16, 25, 25, 24]))
-prow = [[q, s, ptxt(A_CR, q, s), f"<b>{ptxt(A_MAIN, q, s)}</b>", ptxt(A_M3, q, s)] for q in ["주질문", "부질문", "탐색"] for s in SEXES]
+orow = [[s, g, eci(A_CR, s, g), eci(A_M2, s, g), f"<b>{eci(A_MAIN, s, g)}</b>"] for s in SEXES for g in FLUSH]
+A("<h3>홍조 이력별 고음주의 OR (저음주 대비, 95% CI)</h3>" + table(["성별", "홍조 이력", "Crude", "M2S", "M3S (주 모형)"], orow, [10, 16, 25, 25, 24]))
+prow = [[q, s, ptxt(A_CR, q, s), ptxt(A_M2, q, s), f"<b>{ptxt(A_MAIN, q, s)}</b>"] for q in ["주질문", "부질문", "탐색"] for s in SEXES]
 for r in prow:
     r[0] = {"주질문": "주질문 (지속 vs 비홍조)", "부질문": "부질문 (소실 vs 비홍조)", "탐색": "탐색 (소실 vs 지속)"}[r[0]]
-A("<h3>효과수정 검정 p (Wald, 1 df)</h3>" + table(["질문", "성별", "Crude", "M2S (주 모형)", "M3S"], prow, [30, 10, 20, 20, 20]) + "</section>")
-A("<section><h2>6. 본 분석: 그림</h2>" + fig("fig1_고요산혈증_OR_홍조이력별.png", "그림 1. 홍조 이력별 고음주 vs 저음주 고요산혈증 OR(M2S). 빈 원은 사례 10명 미만이라 해석하지 않음")
+A("<h3>효과수정 검정 p (Wald, 1 df)</h3>" + table(["질문", "성별", "Crude", "M2S", "M3S (주 모형)"], prow, [30, 10, 20, 20, 20]) + "</section>")
+A("<section><h2>6. 본 분석: 그림</h2>" + fig("fig1_고요산혈증_OR_홍조이력별.png", "그림 1. 홍조 이력별 고음주 vs 저음주 고요산혈증 OR(M3S, 주 모형). 빈 원은 사례 10명 미만이라 해석하지 않음")
   + f"""<div class="box info"><b>해석</b><ul>
 <li>남자 비홍조군에서는 고음주와 고요산혈증의 연관이 없었고(OR {eci(A_MAIN, '남자', '비홍조')}), 홍조 이력이 있는 군에서 OR이 컸습니다.</li>
-<li>주질문: 지속 홍조군 OR({eci(A_MAIN, '남자', '지속 홍조')})이 비홍조군보다 크지만 차이는 통계적으로 확인되지 않았습니다(p = {fp(pnum(A_MAIN, '주질문', '남자'))}). M3S에서는 p = {fp(pnum(A_M3, '주질문', '남자'))}이지만, M3S 변수는 매개변수일 수 있어 결론은 M2S로 냅니다.</li>
+<li>주질문: 남자 지속 홍조군 OR({eci(A_MAIN, '남자', '지속 홍조')})이 비홍조군보다 컸습니다(p = {fp(pnum(A_MAIN, '주질문', '남자'))}). 대사 변수를 뺀 M2S에서는 p = {fp(pnum(A_M2, '주질문', '남자'))}입니다.</li>
 <li>부질문: 남자 홍조 소실군의 OR이 비홍조군보다 컸습니다(p = {fp(pnum(A_MAIN, '부질문', '남자'))}).</li>
 <li>여자는 비홍조군에서도 연관이 있었고(OR {eci(A_MAIN, '여자', '비홍조')}), 홍조 이력에 따른 차이는 없었습니다.</li></ul></div></section>""")
 
@@ -237,35 +238,36 @@ def rci(an, s, g):
     return t + (" †" if "10명" in r["비고"] else "")
 
 
-irow = [[lab, s, rci(A_CR, s, g), f"<b>{rci(A_MAIN, s, g)}</b>", rci(A_M3, s, g), ptxt(A_MAIN, q, s)]
+lo_sub = [float(x["CI하한"]) for x in eff if x["분석"] in [A_CR, A_M2, A_MAIN] + A_SENS and x["성별"] == "남자" and x["홍조이력"] == "홍조 소실 ÷ 비홍조" and "OR의 비" in x["음주"]]
+irow = [[lab, s, rci(A_CR, s, g), rci(A_M2, s, g), f"<b>{rci(A_MAIN, s, g)}</b>", ptxt(A_MAIN, q, s)]
         for q, g, lab in [("주질문", "지속 홍조", "주질문 (지속 ÷ 비홍조)"), ("부질문", "홍조 소실", "부질문 (소실 ÷ 비홍조)")] for s in SEXES]
 A("<section><h2>6. 본 분석: 주질문·부질문 forest plot</h2>"
   + "<p>주질문·부질문의 효과 크기는 교호작용 항, 곧 <b>OR의 비 = 홍조군의 고음주 OR ÷ 비홍조군의 고음주 OR</b>입니다. 1보다 크면 그 홍조군에서 음주의 영향이 더 크고, 신뢰구간이 1을 포함하면 차이가 확인되지 않은 것입니다.</p>"
-  + table(["질문", "성별", "Crude", "M2S (주 모형)", "M3S", "p (M2S)"], irow, [24, 8, 19, 19, 19, 11])
-  + fig("fig4_주질문_부질문_forest.png", "그림 4. 주질문·부질문의 OR의 비(95% CI). 빨간색이 주 모형(M2S), 민감도 4개는 M2S로 계산. 빈 원은 사례 10명 미만이라 해석하지 않음", w=66)
+  + table(["질문", "성별", "Crude", "M2S", "M3S (주 모형)", "p (M3S)"], irow, [24, 8, 19, 19, 19, 11])
+  + fig("fig4_주질문_부질문_forest.png", "그림 4. 주질문·부질문의 OR의 비(95% CI). 빨간색이 주 모형(M3S), 민감도 4개는 M3S로 계산. 빈 원은 사례 10명 미만이라 해석하지 않음", w=66)
   + f"""<div class="box info"><b>읽는 법</b><ul>
-<li><b>주질문(남):</b> OR의 비 {rci(A_MAIN, '남자', '지속 홍조')}. 지속 홍조군에서 음주의 영향이 약 {round((float(next(x['추정치'] for x in eff if x['분석'] == A_MAIN and x['성별'] == '남자' and x['홍조이력'] == '지속 홍조 ÷ 비홍조' and 'OR의 비' in x['음주'])) - 1) * 100)}% 큰 쪽이지만 구간이 1을 포함해 차이는 확인되지 않았습니다. 모든 민감도에서 같은 방향입니다.</li>
+<li><b>주질문(남):</b> OR의 비 {rci(A_MAIN, '남자', '지속 홍조')}. 지속 홍조군에서 음주의 영향이 약 {round((float(next(x['추정치'] for x in eff if x['분석'] == A_MAIN and x['성별'] == '남자' and x['홍조이력'] == '지속 홍조 ÷ 비홍조' and 'OR의 비' in x['음주'])) - 1) * 100)}% 큽니다(p = {fp(pnum(A_MAIN, '주질문', '남자'))}). 구간 하한이 1에 가깝고, 모든 민감도에서 같은 방향입니다.</li>
 <li><b>주질문(여):</b> OR의 비 {rci(A_MAIN, '여자', '지속 홍조')}로 차이가 없습니다. 다만 구간이 넓어 같다고 확정할 수는 없습니다.</li>
-<li><b>부질문(남):</b> OR의 비 {rci(A_MAIN, '남자', '홍조 소실')}로 약 2배이며, 모든 분석에서 크기가 비슷합니다. 구간 하한은 1 근처(0.95–1.14)라 p가 경계 근처에서 오갑니다.</li>
+<li><b>부질문(남):</b> OR의 비 {rci(A_MAIN, '남자', '홍조 소실')}로 약 2배이며, 모든 분석에서 크기가 비슷합니다. 구간 하한은 분석에 따라 {min(lo_sub):.2f}–{max(lo_sub):.2f}로 1에 가깝습니다.</li>
 <li><b>부질문(여):</b> 소실군 고음주 칸의 사례가 5명이라 해석하지 않습니다(†).</li></ul></div></section>""")
 
 # ---- 7. 혈청 요산 ----
-urow = [[s, g, eci(A_CRU, s, g, ", "), f"<b>{eci(A_UA, s, g, ', ')}</b>", eci(A_M3U, s, g, ", ")] for s in SEXES for g in FLUSH]
-uprow = [[{"주질문": "주질문", "부질문": "부질문"}[q], s, ptxt(A_CRU, q, s), f"<b>{ptxt(A_UA, q, s)}</b>", ptxt(A_M3U, q, s)] for q in ["주질문", "부질문"] for s in SEXES]
+urow = [[s, g, eci(A_CRU, s, g, ", "), eci(A_M2U, s, g, ", "), f"<b>{eci(A_UA, s, g, ', ')}</b>"] for s in SEXES for g in FLUSH]
+uprow = [[{"주질문": "주질문", "부질문": "부질문"}[q], s, ptxt(A_CRU, q, s), ptxt(A_M2U, q, s), f"<b>{ptxt(A_UA, q, s)}</b>"] for q in ["주질문", "부질문"] for s in SEXES]
 A("<section><h2>7. 보조 분석: 혈청 요산 다중회귀</h2><h3>고음주 vs 저음주 혈청 요산 차이(mg/dL, 95% CI)</h3>"
-  + table(["성별", "홍조 이력", "Crude", "M2S", "M3S"], urow, [10, 16, 25, 25, 24])
-  + "<h3>효과수정 검정 p</h3>" + table(["질문", "성별", "Crude", "M2S", "M3S"], uprow, [20, 14, 22, 22, 22])
-  + fig("fig2_혈청요산_차이_홍조이력별.png", "그림 2. 홍조 이력별 고음주 vs 저음주 혈청 요산 차이(M2S)") + "</section>")
+  + table(["성별", "홍조 이력", "Crude", "M2S", "M3S (주 모형)"], urow, [10, 16, 25, 25, 24])
+  + "<h3>효과수정 검정 p</h3>" + table(["질문", "성별", "Crude", "M2S", "M3S (주 모형)"], uprow, [20, 14, 22, 22, 22])
+  + fig("fig2_혈청요산_차이_홍조이력별.png", "그림 2. 홍조 이력별 고음주 vs 저음주 혈청 요산 차이(M3S, 주 모형)") + "</section>")
 
 # ---- 8. 민감도 ----
 srow = [[lab, ptxt(a, "주질문", "남자"), ptxt(a, "부질문", "남자"), ptxt(a, "주질문", "여자"), ptxt(a, "부질문", "여자"), eci(a, "남자", "홍조 소실"), eci(a, "남자", "비홍조")]
-        for a, lab in zip([A_MAIN] + A_SENS, ["주분석(7 g, 중간값)"] + SENS_LAB)]
+        for a, lab in zip([A_MAIN] + A_SENS, ["주분석(M3S, 7 g, 중간값)"] + SENS_LAB)]
 A("<section><h2>8. 민감도 분석</h2>" + table(["민감도", "바꾼 가정"], [
     ["1잔 8 g", "1잔의 알코올 7 g → 8 g(Lee 2023의 국건영 환산: 소주 1잔 = 표준잔 14 g × 4/7)"], ["1잔 10 g", "7 g → 10 g"],
     ["대푯값 전체 하한", "빈도·1회 음주량을 모두 범주 하한으로(예: 주 2–3회 → 주 2회, 1–2잔 → 1잔)"],
     ["대푯값 전체 상한", "빈도·1회 음주량을 모두 범주 상한으로(예: 주 4회 이상 → 주 7회, 1–2잔 → 2잔). 10잔 이상은 기입값이라 바꾸지 않음"]], [22, 78])
   + table(["분석", "남 주질문", "남 부질문", "여 주질문", "여 부질문", "남 소실군 OR", "남 비홍조 OR"], srow, [20, 11, 11, 11, 11, 18, 18])
-  + "<p class='note'>모두 고요산혈증, M2S. 판정은 p &lt; 0.05 유지 여부가 아니라 OR의 방향과 크기가 주분석과 같은지로 봅니다.</p>"
+  + "<p class='note'>모두 고요산혈증, M3S. 판정은 p &lt; 0.05 유지 여부가 아니라 OR의 방향과 크기가 주분석과 같은지로 봅니다.</p>"
   + fig("fig3_민감도_남자_OR.png", "그림 3. 민감도 분석: 남자 홍조군별 고음주 OR") + "</section>")
 
 # ---- 9. 검증 ----
@@ -284,8 +286,9 @@ A(f"""<section><h2>10. 가정한 것과 확인하지 못한 것</h2>
 <li>음주량은 설문 범주의 대푯값으로 계산했습니다. 대푯값 하한·상한 민감도로 영향을 확인했습니다.</li>
 <li>혈청 요산 '<1.0' 표기는 결측으로 두었고(결정 7-1), 임신·수유 여성 4명은 폐경 전으로 포함했습니다(결정 7-3).</li></ul></div>
 <div class="box warn"><b>해석할 때 주의할 점</b><ul>
-<li><b>결과를 본 뒤 확정:</b> 음주 기준, 1잔 g, 흡연 범주, 보정 모형, 민감도 목록은 여러 결과를 본 뒤(2026-11-16 ~ 11-23) 정했습니다. 보고서에 이 사실과 시도한 기준 전체(<code>output/21_ptest/ptest_log.csv</code>)를 밝혀야 합니다.</li>
-<li><b>다중 비교:</b> 유의한 결과는 남자 부질문 하나이고 민감도에서 p가 0.04–0.07 사이를 오갑니다. 확증이 아니라 가설을 만드는 결과로 보고합니다.</li>
+<li><b>결과를 본 뒤 확정:</b> 음주 기준, 1잔 g, 흡연 범주, 보정 모형, 민감도 목록은 여러 결과를 본 뒤(2026-11-16 ~ 11-30) 정했습니다. 보고서에 이 사실과 시도한 기준 전체(<code>output/21_ptest/ptest_log.csv</code>)를 밝혀야 합니다.</li>
+<li><b>다중 비교:</b> 유의한 결과는 남자 주질문(p = {fp(pnum(A_MAIN, '주질문', '남자'))})과 부질문(p = {fp(pnum(A_MAIN, '부질문', '남자'))})이고, 주질문은 민감도에서 p가 {min(fp(pnum(a, '주질문', '남자')) for a in A_SENS)}–{max(fp(pnum(a, '주질문', '남자')) for a in A_SENS)} 사이를 오갑니다.</li>
+<li><b>매개변수 보정:</b> 주 모형(M3S)의 체질량지수·고혈압·당뇨병·eGFR은 음주와 고요산혈증 사이의 매개변수일 수도 있어, 이들을 뺀 M2S 결과를 함께 제시합니다.</li>
 <li><b>작은 군:</b> 남자 홍조 소실군 341명(고음주 123명), 여자 소실군 236명(고음주 44명, 사례 5명).</li>
 <li><b>단면 자료·자기 보고:</b> 홍조 이력은 회상에 의존하고, 홍조 소실은 음주 습관 변화(내성)와 얽혀 있을 수 있습니다.</li></ul></div>
 <div class="box info"><b>아직 하지 않은 것</b><ul>
