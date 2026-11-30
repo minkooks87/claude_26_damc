@@ -482,6 +482,14 @@ if (!RUN_MAIN) {
                                                             if (spec$y == "hua") ": OR의 비" else ": β 차이"),
                                               추정치 = e[["est"]], CI하한 = e[["lo"]], CI상한 = e[["hi"]], 모형n = r$n, 비고 = q_note[[g]])
       }
+      # 탐색: 홍조 소실 vs 지속 홍조의 효과 크기 = 소실군 OR ÷ 지속 홍조군 OR(두 교호작용 항의 차이) [2026-11-30 추가]
+      for (t in base_terms) {
+        e <- lincomb(r$fit, setNames(c(1, -1), paste0(t, ":flush_hist", c("홍조 소실", "지속 홍조"))), tr)
+        eff[[length(eff) + 1L]] <- data.table(성별 = s, 홍조이력 = "홍조 소실 ÷ 지속 홍조",
+                                              음주 = paste0(if (is_cut) sub("^drk", "", t) else paste0(crit$per, " g/일당"),
+                                                            if (spec$y == "hua") ": OR의 비" else ": β 차이"),
+                                              추정치 = e[["est"]], CI하한 = e[["lo"]], CI상한 = e[["hi"]], 모형n = r$n, 비고 = tst[[length(tst)]]$비고)
+      }
       if (is_cut) {                                     # 칸 표: 비가중 n·사례 수와 가중 유병률(%) [계획서 6.1, 7장]
         cn <- r$data[, .(n = .N, 고요산혈증_n = sum(hua)), keyby = .(성별 = f_sex, 홍조이력 = flush_hist, 음주 = drk)]
         wp <- as.data.table(svyby(~hua, ~flush_hist + drk, r$design, svymean, na.rm = TRUE, keep.var = FALSE))

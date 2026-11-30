@@ -31,7 +31,7 @@ ci <- function(e, sep = "–") paste0(f2(e$추정치), " (", f2(e$CI하한), sep
 # ---- 그림 ----
 windowsFonts(Malgun = windowsFont("Malgun Gothic"))   # Windows png 장치에 한글 글꼴(맑은 고딕) 등록
 fam <- "Malgun"
-save_fig <- function(g, file, h = 5) for (p in c(file.path(fig_dir, file), file.path(fa, file))) ggsave(p, g, width = 6.5, height = h, dpi = 150)
+save_fig <- function(g, file, h = 5, w = 6.5) for (p in c(file.path(fig_dir, file), file.path(fa, file))) ggsave(p, g, width = w, height = h, dpi = 150)
 plot_eff <- function(an, xlab, logx, file, ref) {
   e <- eff[분석 == an & 음주 == "고음주"]
   e[, 홍조이력 := factor(홍조이력, rev(flush_lv))]; e[, 해석 := fifelse(grepl("10명", 비고), "사례 10명 미만(해석하지 않음)", "해석 가능")]
@@ -59,8 +59,8 @@ save_fig(g3, "fig3_민감도_남자_OR.png", h = 4.5)
 FP_AN <- c(A_CR, A_MAIN, A_M3, A_SENS)
 FP_LAB <- c("Crude", "M2S (주 모형)", "M3S", "민감도: 1잔 8 g", "민감도: 1잔 10 g", "민감도: 대푯값 하한", "민감도: 대푯값 상한")
 fpd <- eff[분석 %in% FP_AN & grepl("OR의 비", 음주)]
-fpd[, 질문 := factor(fifelse(grepl("^지속", 홍조이력), "주질문: 지속 홍조 ÷ 비홍조", "부질문: 홍조 소실 ÷ 비홍조"),
-                     c("주질문: 지속 홍조 ÷ 비홍조", "부질문: 홍조 소실 ÷ 비홍조"))]
+QLV <- c("주질문: 지속 홍조 ÷ 비홍조", "부질문: 홍조 소실 ÷ 비홍조", "탐색: 홍조 소실 ÷ 지속 홍조")   # 2026-11-30 탐색 비교 추가
+fpd[, 질문 := factor(fcase(홍조이력 == "지속 홍조 ÷ 비홍조", QLV[1], 홍조이력 == "홍조 소실 ÷ 비홍조", QLV[2], 홍조이력 == "홍조 소실 ÷ 지속 홍조", QLV[3]), QLV)]
 fpd[, 분석 := factor(분석, rev(FP_AN), rev(FP_LAB))]
 fpd[, 해석 := fifelse(grepl("10명", 비고), "사례 10명 미만(해석하지 않음)", "해석 가능")]
 fpd[, 주 := 분석 == "M2S (주 모형)"]
@@ -70,9 +70,9 @@ g4 <- ggplot(fpd, aes(x = 추정치, y = 분석)) + geom_vline(xintercept = 1, l
   scale_shape_manual(values = c("해석 가능" = 16, "사례 10명 미만(해석하지 않음)" = 21), name = NULL) +
   scale_colour_manual(values = c(`TRUE` = "#C00000", `FALSE` = "grey25"), guide = "none") +
   scale_x_log10(breaks = c(0.5, 1, 2, 4, 8), labels = c("0.5", "1", "2", "4", "8")) +
-  facet_grid(성별 ~ 질문) + labs(x = "OR의 비 (홍조군 OR ÷ 비홍조군 OR, 95% CI, 로그 눈금)", y = NULL) +
+  facet_grid(성별 ~ 질문) + labs(x = "OR의 비 (95% CI, 로그 눈금) · 주질문·부질문은 비홍조군 대비, 탐색은 지속 홍조군 대비", y = NULL) +
   theme_bw(base_family = fam, base_size = 11) + theme(legend.position = "bottom", strip.text = element_text(size = 10.5), strip.text.y = element_text(angle = 0), panel.spacing.x = unit(1.2, "lines"))
-save_fig(g4, "fig4_주질문_부질문_forest.png", h = 6)
+save_fig(g4, "fig4_주질문_부질문_forest.png", h = 6, w = 9)   # 2026-11-30 탐색 패널 추가로 폭 9인치
 # 그림 5: 대상자 선정 흐름도(논문 그림 1) — 02a 흐름표에서 그린다. 2026-11-25 추가
 fl <- copy(flow); fl[, n := as.integer(n)]; fl[, 남 := as.integer(남)]; fl[, 여 := as.integer(여)]
 main_lab <- c("국민건강영양조사 2019–2021 기본DB", "건강설문·검진조사 가중치 있음", "만 19세 이상", "최근 1년 음주자",
@@ -180,8 +180,9 @@ add("### 4-3. 효과수정 검정 p (Wald, 1 df)", "", md_tab(p_wide(c(A_CR, A_M
 
 ir <- eff[분석 %in% c(A_CR, A_MAIN, A_M3) & grepl("OR의 비", 음주)]
 ir[, 값 := paste0(f2(추정치), " (", f2(CI하한), "–", f2(CI상한), ")", fifelse(grepl("10명", 비고), " †", ""))]
-ir[, 질문 := fifelse(grepl("^지속", 홍조이력), "주질문 (지속 ÷ 비홍조)", "부질문 (소실 ÷ 비홍조)")]
-irw <- dcast(ir, 질문 + 성별 ~ 분석, value.var = "값"); irw[, 질문 := factor(질문, c("주질문 (지속 ÷ 비홍조)", "부질문 (소실 ÷ 비홍조)"))]; setorder(irw, 질문, 성별)
+IRL <- c("주질문 (지속 ÷ 비홍조)", "부질문 (소실 ÷ 비홍조)", "탐색 (소실 ÷ 지속)")
+ir[, 질문 := fcase(홍조이력 == "지속 홍조 ÷ 비홍조", IRL[1], 홍조이력 == "홍조 소실 ÷ 비홍조", IRL[2], 홍조이력 == "홍조 소실 ÷ 지속 홍조", IRL[3])]
+irw <- dcast(ir, 질문 + 성별 ~ 분석, value.var = "값"); irw[, 질문 := factor(질문, IRL)]; setorder(irw, 질문, 성별)
 setcolorder(irw, c("질문", "성별", A_CR, A_MAIN, A_M3)); setnames(irw, c(A_CR, A_MAIN, A_M3), c("Crude", "**M2S (주 모형)**", "M3S"))
 add("### 4-4. 주질문·부질문의 효과 크기와 forest plot", "",
     "효과 크기는 교호작용 항, 곧 **OR의 비 = 홍조군의 고음주 OR ÷ 비홍조군의 고음주 OR**입니다. 1보다 크면 그 홍조군에서 음주의 영향이 더 큽니다. 검정 p는 4-3과 같습니다.", "",
