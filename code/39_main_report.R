@@ -57,13 +57,15 @@ save_fig(g3, "fig3_민감도_남자_OR.png", h = 4.5)
 # 그림 4: 주질문·부질문 forest plot — 교호작용 효과(홍조군 OR ÷ 비홍조군 OR, 고음주 vs 저음주)와 95% CI
 #   보정 모형(Crude·M2S·M3S)과 민감도 4개(M2S)를 한 그림에. 2026-11-25 추가
 FP_AN <- c(A_CR, A_MAIN, A_M3, A_SENS)
-FP_LAB <- c("Crude", "M2S (주 모형)", "M3S", "민감도: 1잔 8 g", "민감도: 1잔 10 g", "민감도: 대푯값 하한", "민감도: 대푯값 상한")
+# 2026-11-30: 논문 표기에 맞춰 이름표를 Model 2·Model 3, 남성·여성으로(조원 수정 반영판의 Figure 3과 같게)
+FP_LAB <- c("Crude", "Model 2 (주 모형)", "Model 3", "민감도: 1잔 8 g", "민감도: 1잔 10 g", "민감도: 대푯값 하한", "민감도: 대푯값 상한")
 fpd <- eff[분석 %in% FP_AN & grepl("OR의 비", 음주)]
 QLV <- c("주질문: 지속 홍조 ÷ 비홍조", "부질문: 홍조 소실 ÷ 비홍조", "탐색: 홍조 소실 ÷ 지속 홍조")   # 2026-11-30 탐색 비교 추가
 fpd[, 질문 := factor(fcase(홍조이력 == "지속 홍조 ÷ 비홍조", QLV[1], 홍조이력 == "홍조 소실 ÷ 비홍조", QLV[2], 홍조이력 == "홍조 소실 ÷ 지속 홍조", QLV[3]), QLV)]
 fpd[, 분석 := factor(분석, rev(FP_AN), rev(FP_LAB))]
 fpd[, 해석 := fifelse(grepl("10명", 비고), "사례 10명 미만(해석하지 않음)", "해석 가능")]
-fpd[, 주 := 분석 == "M2S (주 모형)"]
+fpd[, 주 := 분석 == "Model 2 (주 모형)"]
+fpd[, 성별 := factor(fifelse(성별 == "남자", "남성", "여성"), c("남성", "여성"))]
 g4 <- ggplot(fpd, aes(x = 추정치, y = 분석)) + geom_vline(xintercept = 1, linetype = 2, colour = "grey50") +
   geom_errorbar(aes(xmin = CI하한, xmax = CI상한, colour = 주), width = 0.25, orientation = "y") +
   geom_point(aes(shape = 해석, colour = 주), size = 2.6, fill = "white") +

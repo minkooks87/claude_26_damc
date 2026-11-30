@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm
 from pdf2docx import Converter
 
@@ -105,7 +106,14 @@ fig_par = pars[pi]
 for r in list(fig_par.runs):
     if r._r.xpath(".//pic:pic"):
         r._r.getparent().remove(r._r)
-fig_par.add_run().add_picture(str(FIG), width=Cm(16.5))
+# 변환본은 원래 그림 위치에 맞춘 왼쪽 들여쓰기가 남아 있어 새 그림이 오른쪽으로 밀린다 → 들여쓰기를 없애고 가운데 정렬,
+# 폭은 그 쪽의 본문 폭(쪽 폭 − 좌우 여백)에 맞춘다 [2026-11-30]
+pf = fig_par.paragraph_format
+pf.left_indent = pf.right_indent = pf.first_line_indent = Cm(0)
+fig_par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+sec = next(s for s in doc.sections)                       # 모든 구역의 쪽 폭·여백이 거의 같다(본문 폭 약 15.6 cm)
+text_w = min(s.page_width - s.left_margin - s.right_margin for s in doc.sections)
+fig_par.add_run().add_picture(str(FIG), width=text_w)
 
 doc.save(str(OUT))
 print("저장:", OUT, "| Table 3 줄 수:", len(t3.rows), "| 남 탐색 OR의 비(Model 2):", m_ratio, "p =", m_p)
